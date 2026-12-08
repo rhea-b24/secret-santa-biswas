@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Secret Santa</title>
+<meta name="claude:search" content="A cute Christmas Secret Santa picker with a reindeer mascot and falling snowflakes. Enter your first name, press the button, and it randomly reveals who you buy a gift for from a shared hat of names. Soft red, green and icy blue look. Also called a gift exchange draw.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg1:#dff1fb;--bg2:#fde4ea;--card:#fffdf8;--ink:#5a3a3f;--muted:#9b7c82;--red:#e8556a;--red2:#d4405a;--redshadow:#a82a43;--green:#3f9b6e;--greensoft:#e6f5ec;--line:#cfe6f2;--dot:rgba(255,255,255,.7);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#16314a;--bg2:#3a2140;--dot:rgba(255,255,255,.08)}}
+:root[data-theme="dark"]{--bg1:#16314a;--bg2:#3a2140;--dot:rgba(255,255,255,.08)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Fredoka","Nunito","Trebuchet MS",system-ui,sans-serif;color:var(--ink);
+background:radial-gradient(var(--dot) 3px,transparent 3.5px) 0 0/30px 30px,linear-gradient(160deg,var(--bg1),var(--bg2));
+display:flex;justify-content:center;align-items:center;padding:20px;overflow-x:hidden}
+.flake{position:fixed;top:-40px;pointer-events:none;animation:fall linear infinite;z-index:0;opacity:.9}
+.flake svg{display:block;width:100%;height:100%}
+@keyframes fall{to{transform:translateY(115vh) rotate(300deg)}}
+.card{position:relative;z-index:1;width:100%;max-width:410px;background:var(--card);border-radius:44px;padding:34px 24px 22px;text-align:center;
+box-shadow:0 8px 0 var(--line),0 20px 40px rgba(212,64,90,.2);border:4px solid #fff;overflow:hidden}
+.stripe{position:absolute;top:0;left:0;right:0;height:14px;background:repeating-linear-gradient(135deg,var(--red) 0 12px,#fff 12px 24px)}
+.deer{width:130px;height:120px;margin:4px auto 0;display:block;animation:bounce 2.4s ease-in-out infinite}
+@keyframes bounce{50%{transform:translateY(-7px)}}
+.nose{animation:glow 1.6s ease-in-out infinite;transform-origin:60px 78px}
+@keyframes glow{50%{transform:scale(1.25)}}
+h1{margin:6px 0 2px;font-size:34px;font-weight:700;color:var(--red)}
+.sub{margin:0 0 20px;color:var(--muted);font-size:16px}
+label{display:block;text-align:left;font-weight:600;color:var(--green);margin:0 0 6px 14px;font-size:15px}
+input{width:100%;font:inherit;font-size:18px;padding:13px 20px;border-radius:999px;border:3px solid var(--line);background:#fff;color:#5a3a3f;outline:none;text-align:center;transition:.2s}
+input::placeholder{color:#c7b3b7}
+input:focus{border-color:var(--green);box-shadow:0 0 0 5px rgba(63,155,110,.22)}
+button{margin-top:18px;width:100%;font:inherit;font-size:20px;font-weight:700;color:#fff;background:var(--red);border:0;border-radius:999px;padding:15px;cursor:pointer;box-shadow:0 6px 0 var(--redshadow);transition:transform .1s,box-shadow .1s}
+button:hover{background:var(--red2)}
+button:active{transform:translateY(5px);box-shadow:0 1px 0 var(--redshadow)}
+button:disabled{opacity:.6;cursor:wait}
+#msg{min-height:24px;margin-top:14px;color:var(--redshadow);font-weight:500}
+#result{display:none;margin-top:12px;padding:18px 14px;border-radius:30px;background:var(--greensoft);border:3px dashed var(--green);position:relative}
+#result small{color:var(--muted);display:block;font-size:15px}
+#result .name{font-size:44px;font-weight:700;color:var(--green);animation:pop .6s cubic-bezier(.2,1.8,.4,1)}
+@keyframes pop{from{transform:scale(.1) rotate(-12deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.burst{position:absolute;width:20px;height:20px;animation:up 1.6s ease-out forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-70px) scale(1.5) rotate(120deg);opacity:0}}
+.foot{margin-top:16px;font-size:14px;color:var(--muted);background:#eef7fc;border-radius:999px;padding:7px 14px;display:inline-block}
+.trees{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin-top:14px}
+.trees svg{display:block}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="stripe"></div>
+  <svg class="deer" viewBox="0 0 120 110" aria-hidden="true">
+    <g stroke="#8a5a35" stroke-width="5" stroke-linecap="round" fill="none">
+      <path d="M42 44C38 30 32 22 26 12M36 32C30 30 24 30 18 27M37 38C32 38 27 40 23 44"/>
+      <path d="M78 44C82 30 88 22 94 12M84 32C90 30 96 30 102 27M83 38C88 38 93 40 97 44"/>
+    </g>
+    <ellipse cx="28" cy="58" rx="11" ry="7" fill="#c98e5e" transform="rotate(-25 28 58)"/>
+    <ellipse cx="92" cy="58" rx="11" ry="7" fill="#c98e5e" transform="rotate(25 92 58)"/>
+    <ellipse cx="28" cy="58" rx="6" ry="3.5" fill="#f3b9c4" transform="rotate(-25 28 58)"/>
+    <ellipse cx="92" cy="58" rx="6" ry="3.5" fill="#f3b9c4" transform="rotate(25 92 58)"/>
+    <ellipse cx="60" cy="68" rx="34" ry="30" fill="#c98e5e"/>
+    <ellipse cx="60" cy="82" rx="18" ry="13" fill="#f6e3cb"/>
+    <ellipse cx="38" cy="76" rx="7" ry="4.5" fill="#ffb3c1" opacity=".85"/>
+    <ellipse cx="82" cy="76" rx="7" ry="4.5" fill="#ffb3c1" opacity=".85"/>
+    <circle cx="47" cy="62" r="4.5" fill="#4a2e2e"/><circle cx="73" cy="62" r="4.5" fill="#4a2e2e"/>
+    <circle cx="48.6" cy="60.4" r="1.5" fill="#fff"/><circle cx="74.6" cy="60.4" r="1.5" fill="#fff"/>
+    <circle class="nose" cx="60" cy="78" r="7" fill="#e8394f"/>
+    <circle cx="58" cy="76" r="2" fill="#fff" opacity=".7"/>
+    <path d="M53 88Q60 94 67 88" stroke="#4a2e2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="34" y="96" width="52" height="11" rx="5.5" fill="#3f9b6e"/>
+    <path d="M46 96v11M60 96v11M74 96v11" stroke="#fff" stroke-width="3"/>
+  </svg>
+  <h1>Secret Santa</h1>
+  <p class="sub">pick a name from the hat</p>
+  <label for="me">your first name</label>
+  <input id="me" type="text" maxlength="30" autocomplete="given-name" placeholder="first name only, e.g. Rhea">
+  <button id="go">Pick my person!</button>
+  <div id="msg" role="status"></div>
+  <div id="result"><small>you’re getting a gift for...</small><div class="name" id="who"></div><small>shhh, keep it secret!</small></div>
+  <div class="foot" id="foot">names left in the hat: <b id="left">4</b></div>
+  <div class="trees" id="trees"></div>
+</main>
+<script>
+(function(){
+var NAMES=["Rhea","Arup","Urna","Dhruv"];
+var $=function(i){return document.getElementById(i)};
+var ref=null;
+
+function flakeSVG(c){
+  var arm='<path d="M0-9V9M-3-6L0-3L3-6M-3 6L0 3L3 6"/>';
+  return '<svg viewBox="-10 -10 20 20" fill="none" stroke="'+c+'" stroke-width="1.5" stroke-linecap="round">'+arm+'<g transform="rotate(60)">'+arm+'</g><g transform="rotate(120)">'+arm+'</g></svg>';
+}
+function treeSVG(w){
+  return '<svg width="'+w+'" height="'+(w*1.25)+'" viewBox="0 0 40 50" aria-hidden="true"><rect x="17" y="40" width="6" height="9" rx="2" fill="#8a5a35"/><path d="M20 8L7 26H33Z" fill="#4fae7c"/><path d="M20 17L4 38H36Z" fill="#3f9b6e"/><path d="M20 1l2.4 5H28l-4.4 3.4 1.7 5.3L20 11.4 14.7 14.7l1.7-5.3L12 6h5.6Z" fill="#f4c542"/><circle cx="14" cy="33" r="2" fill="#e8556a"/><circle cx="26" cy="31" r="2" fill="#f4c542"/><circle cx="20" cy="24" r="2" fill="#e8556a"/></svg>';
+}
+$("trees").innerHTML=treeSVG(26)+treeSVG(36)+treeSVG(26);
+
+var cols=["#ffffff","#9ccbe6","#ffffff","#f29bab"];
+for(var i=0;i<26;i++){
+  var f=document.createElement("div");f.className="flake";
+  var s=12+Math.random()*20;f.style.width=f.style.height=s+"px";
+  f.innerHTML=flakeSVG(cols[i%cols.length]);
+  f.style.left=Math.random()*100+"vw";
+  f.style.animationDuration=(8+Math.random()*9)+"s";
+  f.style.animationDelay=(-Math.random()*14)+"s";
+  document.body.appendChild(f);
+}
+
+function clean(a){return (a||[]).filter(function(n){return NAMES.indexOf(n)>-1})}
+async function load(){
+  if(ref){var s=await ref.get();return s.exists?clean(s.data().remaining):NAMES.slice();}
+  try{var v=JSON.parse(localStorage.getItem("santa-hat"));return v?clean(v):NAMES.slice();}catch(e){return NAMES.slice();}
+}
+async function save(a){
+  if(ref){await ref.set({remaining:a});return;}
+  try{localStorage.setItem("santa-hat",JSON.stringify(a));}catch(e){}
+}
+function show(a){$("left").textContent=a.length}
+
+(async function init(){
+  try{
+    var db=await claude.use("db");
+    if(db){ref=db.collection("santa").doc("hat");
+      ref.onSnapshot(function(s){show(s.exists?clean(s.data().remaining):NAMES.slice())},function(){});}
+  }catch(e){ref=null;}
+  if(!ref){$("foot").innerHTML='names left in the hat: <b id="left">'+(await load()).length+'</b><br>(tracking on this device only)';}
+})();
+
+function burst(){
+  var r=$("result");
+  for(var i=0;i<10;i++){
+    var h=document.createElement("div");h.className="burst";
+    h.innerHTML=flakeSVG(i%2?"#3f9b6e":"#e8556a");
+    h.style.left=(8+Math.random()*84)+"%";h.style.bottom=(Math.random()*30)+"%";
+    h.style.animationDelay=(Math.random()*.4)+"s";
+    r.appendChild(h);
+    setTimeout(function(x){x.remove()}.bind(null,h),2200);
+  }
+}
+
+$("go").addEventListener("click",async function(){
+  var btn=this,msg=$("msg"),res=$("result");
+  var me=$("me").value.trim();
+  msg.textContent="";res.style.display="none";
+  if(!me){msg.textContent="please type your first name first!";return;}
+  btn.disabled=true;
+  try{
+    var pool=await load();
+    if(!pool.length)pool=NAMES.slice();
+    var mine=me.toLowerCase();
+    var options=pool.filter(function(n){return n.toLowerCase()!==mine});
+    if(!options.length){
+      msg.textContent="only your own name is left in the hat! ask someone else to draw first, then try again.";
+      return;
+    }
+    var pick=options[Math.floor(Math.random()*options.length)];
+    var rest=pool.filter(function(n){return n!==pick});
+    if(!rest.length)rest=NAMES.slice();
+    await save(rest);
+    show(rest);
+    $("who").textContent=pick;
+    res.style.display="block";
+    burst();
+  }catch(e){
+    msg.textContent="oopsie, the elves tripped! please try again.";
+  }finally{btn.disabled=false;}
+});
+})();
+</script>
+</body>
+</html>
